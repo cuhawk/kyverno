@@ -252,10 +252,12 @@ func NewController(
 		if eventType == resource.Deleted {
 			return
 		}
-		if res.Namespace == "" {
-			c.queue.AddAfter(string(uid), enqueueDelay)
+		key := cache.NewObjectName(res.Namespace, string(uid)).String()
+		if eventType == resource.Added {
+			// Queue discovery alongside policy events so both can share a single scan.
+			c.queue.Add(key)
 		} else {
-			c.queue.AddAfter(res.Namespace+"/"+string(uid), enqueueDelay)
+			c.queue.AddAfter(key, enqueueDelay)
 		}
 	})
 	return &c
